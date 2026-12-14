@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`docs/README.md`:** Updated the availability notice to link to the new Delivery Promise Help Center article and removed the closed-beta statement.
+
 ## [1.7.1] - 2026-11-06
 
 ### Removed
