@@ -12,7 +12,7 @@
 
 [<i class="fa-brands fa-github"></i> Source code](https://github.com/vtex-apps/delivery-promise-components)
 
-> ⚠️ The Delivery Promise Components app is available only for stores using [Delivery Promise](https://help.vtex.com/en/tutorial/delivery-promise-beta--p9EJH9GgxL0JceA6dBswd). This feature is currently in closed beta, meaning only select customers can access it. If you are interested in implementing it in the future, please contact our [Support](https://support.vtex.com/hc/en-us) team.
+> ⚠️ The Delivery Promise Components app is available only for stores using [Delivery Promise](https://help.vtex.com/docs/tutorials/delivery-promise).
 >
 > For more information on setting up Delivery Promise components on Store Framework, see the [developer documentation](https://developers.vtex.com/docs/guides/setting-up-delivery-promise-components).
 
