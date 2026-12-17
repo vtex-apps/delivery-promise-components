@@ -27,6 +27,8 @@ interface ShopperLocationPopoverProps {
   popoverStore: PopoverStore
   selectedZipcode?: string
   showLocationDetectorButton?: boolean
+  /** Open the popover on its own when there is no postal code. Default `true`. */
+  autoOpen?: boolean
 }
 
 const ShopperLocationPopover = ({
@@ -39,6 +41,7 @@ const ShopperLocationPopover = ({
   popoverStore,
   selectedZipcode,
   showLocationDetectorButton,
+  autoOpen = true,
 }: ShopperLocationPopoverProps) => {
   const [zipcode, setZipcode] = useState<string>('')
   const [alreadyOpen, setAlreadyOpen] = useState<boolean>(false)
@@ -50,7 +53,8 @@ const ShopperLocationPopover = ({
 
   const isFirstLoading = !zipcode && isLoading
 
-  const openPopover = !isFirstLoading && !selectedZipcode && !alreadyOpen
+  const openPopover =
+    autoOpen && !isFirstLoading && !selectedZipcode && !alreadyOpen
 
   useEffect(() => setZipcode(selectedZipcode ?? ''), [selectedZipcode])
 

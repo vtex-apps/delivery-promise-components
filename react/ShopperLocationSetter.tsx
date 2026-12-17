@@ -1,6 +1,7 @@
 /* eslint-disable no-restricted-globals */
 import React, { useEffect, useRef, useState } from 'react'
 import { usePixelEventCallback } from 'vtex.pixel-manager'
+import { useRuntime } from 'vtex.render-runtime'
 import { useIntl } from 'react-intl'
 
 import { useDeliveryPromiseState, useDeliveryPromiseDispatch } from './context'
@@ -9,20 +10,76 @@ import ShopperLocationModal from './components/ShopperLocationModal'
 import ShopperLocationSetterControl from './components/ShopperLocationSetter'
 import messages from './messages'
 import ShopperLocationPinIcon from './components/ShopperLocationPinIcon'
+import { matchesQueryParamRules } from './utils/queryParamRules'
+import type { QueryParamRule } from './utils/queryParamRules'
+import {
+  persistRequiredBypass,
+  readRequiredBypass,
+} from './modules/requiredBypassSession'
 
 interface Props {
   required?: boolean
   mode?: Mode
   showLocationDetectorButton?: boolean
+  /**
+   * When the page URL matches any of these rules, the block behaves as
+   * `required: false` for the rest of the browser tab session.
+   */
+  requiredBypassQueryParams?: QueryParamRule[]
 }
 
 function ShopperLocationSetter({
   required = false,
   mode = 'default',
   showLocationDetectorButton = false,
+  requiredBypassQueryParams,
 }: Props) {
-  const callToAction: CallToAction = required ? 'modal' : 'popover-input'
-  const dismissible = !required
+  const { query } = useRuntime()
+  const bypassEnabled =
+    required &&
+    Array.isArray(requiredBypassQueryParams) &&
+    requiredBypassQueryParams.length > 0
+
+  // Read from the runtime query so SSR and the first client render agree.
+  const bypassedByQuery =
+    bypassEnabled && matchesQueryParamRules(query, requiredBypassQueryParams)
+
+  // sessionStorage only exists on the client: read it after mount and hold
+  // the automatic modal until it has been checked.
+  const [bypassedByStorage, setBypassedByStorage] = useState<boolean>(false)
+  const [bypassStorageChecked, setBypassStorageChecked] = useState<boolean>(
+    !bypassEnabled
+  )
+
+  useEffect(() => {
+    if (!bypassEnabled) {
+      setBypassStorageChecked(true)
+
+      return
+    }
+
+    if (bypassedByQuery) {
+      persistRequiredBypass()
+      // Keep it in memory too, so an SPA navigation to a page without the
+      // params never renders a single frame as required.
+      setBypassedByStorage(true)
+    } else {
+      setBypassedByStorage(readRequiredBypass())
+    }
+
+    setBypassStorageChecked(true)
+  }, [bypassEnabled, bypassedByQuery])
+
+  const isRequiredBypassed =
+    bypassEnabled && (bypassedByQuery || bypassedByStorage)
+
+  const effectiveRequired = required && !isRequiredBypassed
+
+  const callToAction: CallToAction = effectiveRequired
+    ? 'modal'
+    : 'popover-input'
+
+  const dismissible = !effectiveRequired
   const intl = useIntl()
   const [isShopperLocationModalOpen, setIsShopperLocationModalOpen] =
     useState<boolean>(false)
@@ -62,19 +119,19 @@ function ShopperLocationSetter({
   useEffect(() => {
     dispatch({
       type: 'REGISTER_SHOPPER_LOCATION_BLOCK',
-      args: { required },
+      args: { required: effectiveRequired },
     })
 
     return () => {
       dispatch({ type: 'UNREGISTER_SHOPPER_LOCATION_BLOCK' })
     }
-  }, [dispatch, required])
+  }, [dispatch, effectiveRequired])
 
   useEffect(() => {
     if (
       isLoading ||
       !selectedZipcode ||
-      !required ||
+      !effectiveRequired ||
       !uiRegistry.shippingMethod?.required ||
       deliveryPromiseMethod
     ) {
@@ -91,8 +148,8 @@ function ShopperLocationSetter({
   }, [
     deliveryPromiseMethod,
     dispatch,
+    effectiveRequired,
     isLoading,
-    required,
     selectedZipcode,
     uiRegistry.shippingMethod?.required,
   ])
@@ -119,12 +176,15 @@ function ShopperLocationSetter({
 
   useEffect(() => {
     const isModalOpen =
-      !isLoading && !selectedZipcode && callToAction === 'modal'
+      bypassStorageChecked &&
+      !isLoading &&
+      !selectedZipcode &&
+      callToAction === 'modal'
 
     if (isModalOpen) {
       setIsShopperLocationModalOpen(true)
     }
-  }, [callToAction, selectedZipcode, isLoading])
+  }, [bypassStorageChecked, callToAction, selectedZipcode, isLoading])
 
   return (
     <>
@@ -143,7 +203,7 @@ function ShopperLocationSetter({
         onClearZipcode={onClearZipcode}
         onSubmit={(zipCode: string) => {
           setWasShopperLocationModalOpenedByPixel(true)
-          if (required) {
+          if (effectiveRequired) {
             setAwaitingPostZipSubmit(true)
           }
 
@@ -151,6 +211,8 @@ function ShopperLocationSetter({
         }}
         inputErrorMessage={submitErrorMessage?.message}
         callToAction={callToAction}
+        // Campaign traffic: no automatic modal and no automatic popover.
+        autoOpenPopover={!isRequiredBypassed}
         mode={mode}
         icon={<ShopperLocationPinIcon filled={false} width={20} height={20} />}
       />
@@ -160,7 +222,7 @@ function ShopperLocationSetter({
         onClose={() => setIsShopperLocationModalOpen(false)}
         showLocationDetectorButton={showLocationDetectorButton}
         onSubmit={async (zipcode: string) => {
-          if (required) {
+          if (effectiveRequired) {
             setAwaitingPostZipSubmit(true)
           }
 
@@ -172,7 +234,7 @@ function ShopperLocationSetter({
         nonDismissibleModal={
           (!dismissible && !selectedZipcode) ||
           (wasShopperLocationModalOpenedByPixel && !selectedZipcode) ||
-          (required && awaitingPostZipSubmit)
+          (effectiveRequired && awaitingPostZipSubmit)
         }
       />
     </>

@@ -90,11 +90,33 @@ Place the blocks where you need them (commonly under [header](https://developers
 
 #### `shopper-location-setter`
 
-| Prop name                    | Type      | Description                                                                                        |
-| ---------------------------- | --------- | -------------------------------------------------------------------------------------------------- |
-| `required`                   | `boolean` | If `true`, blocking postal code modal until valid code. If `false`, popover flow. Default `false`. |
-| `mode`                       | `enum`    | `default` or `icon`.                                                                               |
-| `showLocationDetectorButton` | `boolean` | Shows geolocation control in the postal code UI. Default `false`.                                  |
+| Prop name                    | Type      | Description                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `required`                   | `boolean` | If `true`, blocking postal code modal until valid code. If `false`, popover flow. Default `false`.                                                                                                                                                                                                                                                             |
+| `mode`                       | `enum`    | `default` or `icon`.                                                                                                                                                                                                                                                                                                                                           |
+| `showLocationDetectorButton` | `boolean` | Shows geolocation control in the postal code UI. Default `false`.                                                                                                                                                                                                                                                                                              |
+| `requiredBypassQueryParams`  | `array`   | List of `{ key, value? }` rules. When `required` is `true` and the page URL matches any rule, the block behaves as `required: false` for the rest of the browser tab session, and neither the modal nor the popover opens on its own. See [Skipping the required modal for campaign traffic](#skipping-the-required-modal-for-campaign-traffic). Default `[]`. |
+
+##### Skipping the required modal for campaign traffic
+
+Use `requiredBypassQueryParams` when paid traffic lands on internal pages (for example, the PDP) already targeted by location, and the blocking postal code modal would be an extra step.
+
+```json
+"shopper-location-setter": {
+  "props": {
+    "required": true,
+    "requiredBypassQueryParams": [
+      { "key": "utm_source", "value": "google" },
+      { "key": "utm_campaign", "value": "pdp-geo" }
+    ]
+  }
+}
+```
+
+- Rules are combined with **OR**. `key` is compared exactly; `value` is compared case-insensitively. Without `value`, any non-empty value matches.
+- On a match, a `sessionStorage` flag (`vtex:delivery-promise:requiredBypass`) keeps the block as not required on the next pages of the same tab, even without the params in the URL. The flag stores only `1`, never the query values.
+- Neither the modal nor the popover opens on its own. The shopper can still click the header control to open the popover, and the pixel event that opens the modal still works.
+- Trade-off: shoppers in the bypass browse without a postal code until they set one, so prices and availability are not filtered by Delivery Promise.
 
 #### `shipping-method-selector`
 
