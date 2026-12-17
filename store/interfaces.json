@@ -21,6 +21,25 @@
           "description": "Shows the control that uses the browser geolocation API to fill the postal code.",
           "type": "boolean",
           "default": false
+        },
+        "requiredBypassQueryParams": {
+          "title": "Skip required postal code for query params",
+          "description": "When the page URL has any of these query params, the block behaves as not required for the rest of the browser tab session. Leave value empty to match any non-empty value.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "title": "Query param",
+                "type": "string"
+              },
+              "value": {
+                "title": "Value (optional)",
+                "type": "string"
+              }
+            }
+          },
+          "default": []
         }
       }
     }
