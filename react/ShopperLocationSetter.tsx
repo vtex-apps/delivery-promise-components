@@ -70,8 +70,10 @@ function ShopperLocationSetter({
     setBypassStorageChecked(true)
   }, [bypassEnabled, bypassedByQuery])
 
-  const effectiveRequired =
-    required && !(bypassEnabled && (bypassedByQuery || bypassedByStorage))
+  const isRequiredBypassed =
+    bypassEnabled && (bypassedByQuery || bypassedByStorage)
+
+  const effectiveRequired = required && !isRequiredBypassed
 
   const callToAction: CallToAction = effectiveRequired
     ? 'modal'
@@ -209,6 +211,8 @@ function ShopperLocationSetter({
         }}
         inputErrorMessage={submitErrorMessage?.message}
         callToAction={callToAction}
+        // Campaign traffic: no automatic modal and no automatic popover.
+        autoOpenPopover={!isRequiredBypassed}
         mode={mode}
         icon={<ShopperLocationPinIcon filled={false} width={20} height={20} />}
       />

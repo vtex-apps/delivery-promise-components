@@ -24,7 +24,7 @@
         },
         "requiredBypassQueryParams": {
           "title": "Skip required postal code for query params",
-          "description": "When the page URL has any of these query params, the block behaves as not required for the rest of the browser tab session. Leave value empty to match any non-empty value.",
+          "description": "When the page URL has any of these query params, the block behaves as not required for the rest of the browser tab session and does not open the modal or the popover on its own. Leave value empty to match any non-empty value.",
           "type": "array",
           "items": {
             "type": "object",

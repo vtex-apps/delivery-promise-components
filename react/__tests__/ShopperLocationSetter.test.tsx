@@ -13,12 +13,12 @@ jest.mock('../context', () => ({
   useDeliveryPromiseDispatch: () => mockDispatch,
 }))
 
-let lastControlProps: { callToAction?: string } = {}
+let lastControlProps: { callToAction?: string; autoOpenPopover?: boolean } = {}
 let lastModalProps: { isOpen?: boolean; nonDismissibleModal?: boolean } = {}
 
 jest.mock('../components/ShopperLocationSetter', () => ({
   __esModule: true,
-  default: (props: { callToAction?: string }) => {
+  default: (props: { callToAction?: string; autoOpenPopover?: boolean }) => {
     lastControlProps = props
 
     return <div data-testid="shopper-location-control" />
@@ -102,6 +102,7 @@ describe('ShopperLocationSetter', () => {
     expect(lastControlProps.callToAction).toBe('popover-input')
     expect(lastModalProps.isOpen).toBe(false)
     expect(registeredRequired()).not.toContain(true)
+    expect(lastControlProps.autoOpenPopover).toBe(false)
     expect(sessionStorage.getItem(REQUIRED_BYPASS_KEY)).toBe('1')
   })
 
@@ -128,6 +129,7 @@ describe('ShopperLocationSetter', () => {
     expect(lastControlProps.callToAction).toBe('popover-input')
     expect(lastModalProps.isOpen).toBe(false)
     expect(registeredRequired()[registeredRequired().length - 1]).toBe(false)
+    expect(lastControlProps.autoOpenPopover).toBe(false)
   })
 
   it('does not open the modal on SPA navigation away from the campaign URL', () => {
@@ -191,5 +193,6 @@ describe('ShopperLocationSetter', () => {
 
     expect(lastControlProps.callToAction).toBe('popover-input')
     expect(sessionStorage.getItem(REQUIRED_BYPASS_KEY)).toBeNull()
+    expect(lastControlProps.autoOpenPopover).toBe(true)
   })
 })

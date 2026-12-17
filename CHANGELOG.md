@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **`shopper-location-setter`:** `requiredBypassQueryParams` prop. When `required` is `true` and the page URL matches any configured `{ key, value? }` rule (for example, campaign UTMs), the block behaves as `required: false` for the rest of the browser tab session: no automatic postal code modal, popover still available.
+- **`shopper-location-setter`:** `requiredBypassQueryParams` prop. When `required` is `true` and the page URL matches any configured `{ key, value? }` rule (for example, campaign UTMs), the block behaves as `required: false` for the rest of the browser tab session, and neither the postal code modal nor the popover opens on its own. The popover still opens when the shopper clicks the header control.
 
 ### Changed
 

@@ -25,6 +25,7 @@ interface ShopperLocationSetterProps {
   mode: Mode
   icon: React.ReactNode
   showLocationDetectorButton?: boolean
+  autoOpenPopover?: boolean
 }
 
 const ShopperLocationSetter = ({
@@ -40,6 +41,7 @@ const ShopperLocationSetter = ({
   mode,
   icon,
   showLocationDetectorButton,
+  autoOpenPopover = true,
 }: ShopperLocationSetterProps) => {
   const handles = useCssHandles(CSS_HANDLES)
   const popoverStore = usePopoverStore({ defaultOpen: false })
@@ -100,6 +102,7 @@ const ShopperLocationSetter = ({
           variant={popoverOverlay}
           popoverStore={popoverStore}
           showLocationDetectorButton={showLocationDetectorButton}
+          autoOpen={autoOpenPopover}
         />
       )}
     </div>
